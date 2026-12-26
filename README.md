@@ -1,6 +1,6 @@
 # Portfolio
 
-My personal site: a koi pond on coffee coloured paper. Each fish carries a project you can play with.
+My personal site: a koi pond under a full moon. Each fish carries a project you can play with. One button turns the night into day.
 
 [Visit it](https://apparlim.github.io/portfolio/)
 
@@ -14,4 +14,4 @@ Everything is in `index.html`, with no install and no build step. To change the 
 
 ## Credits
 
-Fonts, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Jost, plus small changed versions of Ma Shan Zheng (by the MaShanZheng Project Authors) and Nanum Pen (by NHN Corporation and Sandoll Communications). Please don't reuse the photos.
+Fonts, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Jost, plus small changed versions of Ma Shan Zheng (by the MaShanZheng Project Authors) and Nanum Pen (by NHN Corporation and Sandoll Communications). "Chhekyo Chhekyo" by Nepathya plays from Music Nepal's YouTube upload. Please don't reuse the photos.
