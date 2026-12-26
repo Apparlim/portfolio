@@ -14,4 +14,4 @@ Everything is in `index.html`, with no install and no build step. To change the 
 
 ## Credits
 
-Fonts, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Ma Shan Zheng, Jost, and a small changed version of Nanum Pen by NHN Corporation and Sandoll Communications. Please don't reuse the photos.
+Fonts, all under the [SIL Open Font License 1.1](https://openfontlicense.org): Jost, plus small changed versions of Ma Shan Zheng (by the MaShanZheng Project Authors) and Nanum Pen (by NHN Corporation and Sandoll Communications). Please don't reuse the photos.
