@@ -159,7 +159,7 @@ const SITE = {
   stamp: "A",
 
   // Pond decoration: true or false
-  // the front page opens under a full moon (true) or by day (false). visitors can switch with one button
+  // the site opens under a full moon (true) or by day (false). visitors can switch with one button
   night: true,
   lilyPads: true,
   petals: true,
@@ -508,7 +508,7 @@ nav canvas{display:none}
 .front nav a:nth-child(n+3) span{top:-9%}
 .front nav a:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:50%}
 
-.page:not(.front) header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;text-align:left;padding:0 max(0px,calc(78px - (100vw - min(var(--pw),100vw - 40px))/2)) 0 0}
+.page:not(.front) header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;text-align:left;padding:0 max(0px,calc(128px - (100vw - min(var(--pw),100vw - 40px))/2)) 0 0}
 .page:not(.front)~.sound span{display:none}
 .page:not(.front) h1{font-size:54px;padding-top:12px}
 .page:not(.front) nav{gap:7px;align-items:flex-start}
@@ -633,7 +633,7 @@ main.projects>h2{font-size:clamp(50px,7vw,76px);line-height:1;margin:0 0 4px}
 @media(max-width:600px){.harbour ul.solo{grid-template-columns:1fr}}
 @media(max-width:480px){.harbour ul{gap:28px 16px}.harbour svg{width:112px;height:78px}.harbour li h3{font-size:26px}.harbour{padding-inline:14px}}
 /* full moon on the front page */
-html.moon body{background:#0b1a33}
+html.moon body{background:#0b1a33}html.moon{color-scheme:dark}
 .night{--ink:#f7f0de;--soft:#cfd6e6;--paper:#10233f}
 .front.night h1 a{color:#f7f0de;text-shadow:0 0 34px rgba(214,228,255,.35)}
 .front.night nav a span{color:#f4f3dc;text-shadow:0 1px 3px rgba(6,20,18,.95),0 0 9px rgba(6,24,20,.9)}
@@ -646,10 +646,46 @@ html.moon body{background:#0b1a33}
 .sky svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sky .sun{display:none}.sky .half{fill:currentColor}
 .night~.sky .sun{display:inline}.night~.sky .half{display:none}
 .sky:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.night~.sky:focus-visible,.night~.sound:focus-visible{outline-color:#f7f0de}
-.page:not(.front)~.sky{display:none}
+.page:not(.front)~.sky{position:absolute;padding:0 12px}.page:not(.front)~.sky span{display:none}
 .front h1 a,.front main .hint{transition:color .5s}
 #water,#shade{animation:dusk .8s ease-out}@keyframes dusk{from{opacity:0}}
 @media(max-width:640px){.sky{top:8px}.sky span{display:none}}
+/* the same night on the inside pages: dark water, soft paper, the moon in the corner */
+.night{color:var(--ink);--line:#33507a;--accent:#7d5fbd;--glow:#cdb8ff;--card:#1b3557;--rule:#3c5a80;--bank:#2c4766;--edge:#2f7188;--sea:#235a72;--glint:#ffeec0;--wash:rgba(205,184,255,.24)}
+.page.night:not(.front){position:relative;z-index:0}
+.page.night:not(.front)::before{content:"";position:absolute;z-index:-2;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;pointer-events:none;background:
+radial-gradient(1.3px 1.3px at 60px 90px,#e8eefc,transparent),radial-gradient(1px 1px at 210px 240px,#cdd9f2,transparent),radial-gradient(1.4px 1.4px at 330px 60px,#fff3d0,transparent),radial-gradient(1px 1px at 420px 330px,#dbe5fa,transparent),radial-gradient(1px 1px at 130px 400px,#cdd9f2,transparent),radial-gradient(1.2px 1.2px at 500px 180px,#e8eefc,transparent),
+radial-gradient(ellipse 900px 560px at calc(50% - 560px) 150px,rgba(158,190,232,.34),rgba(120,158,208,.1) 55%,transparent 75%),linear-gradient(#0c1c38,#0f2947 700px,#0e2743);background-size:560px 460px,560px 460px,560px 460px,560px 460px,560px 460px,560px 460px,100% 100%,100% 100%}
+@media(min-width:1180px){.page.night:not(.front)::after{content:"";position:absolute;z-index:-1;left:50%;top:92px;width:118px;height:118px;margin-left:-622px;background:var(--moon) center/100% 100%;border-radius:50%;box-shadow:0 0 50px 8px rgba(214,228,255,.32);pointer-events:none}.page.night:has(main.projects)::after{display:none}}
+@media(min-width:1380px){.page.night:has(main.projects)::after{display:block;margin-left:-680px}}
+.night :focus-visible{outline-color:#f7f0de}
+.night header h1 a{color:#f7f0de}
+.page.night:not(.front) nav a{box-shadow:0 3px 8px rgba(2,8,22,.45)}.page.night:not(.front) nav{border-color:#34507a}
+.night .paper,.night .pic,.night .live,.night~.card{background:var(--card);box-shadow:0 1px 3px rgba(2,8,22,.45),0 12px 28px rgba(2,8,22,.38)}
+.night .cover b{color:#1f2321}
+.night~.card{--ink:#f7f0de;--soft:#d3dbea;--accent:#cdb8ff;color:var(--ink)}
+.night .letter{background:linear-gradient(90deg,transparent 39px,#a8606c 39px 40px,transparent 40px),repeating-linear-gradient(#1b3557 0 31px,#34527a 31px 32px) 0 10px,#1b3557}
+.night .photo{background:#f1e7d2;--ink:#221f2b;color:#221f2b}
+.night .letter h2,.night .back2 h2,.night .go,.night .trip b,.night .tell .tricky b,.night .tell .ways a,.night .harbour li a,.night .lines a:hover,.night .copy{color:var(--glow)}
+.night .trip .said p{color:#e3e4ea}
+.night .trip img:not([alt$="Arizona"]){filter:invert(.93) hue-rotate(180deg) saturate(1.15)}
+.night .stone .rock{fill:#5b6b84}.night .open .stone .rock{fill:#8466c6}
+.night .pool,.night .harbour{background:radial-gradient(ellipse 34% 60% at 50% 0,rgba(255,240,200,.22),transparent),linear-gradient(#22607a,#1b4a66);box-shadow:inset 0 0 0 9px #2f7188,inset 0 0 50px rgba(160,205,230,.22),0 0 0 8px #2c4766}
+.night .pool small,.night .harbour li b{color:#cfe3ea}
+.night .post .front{background:#235a72;border-color:#2a4870}
+.night .back2>div+div,.night .lines>*,.night .more>div>*:first-child{border-color:var(--rule)}
+.night .stampbox g[stroke]{stroke:#d9e2f2}.night .stampbox text:last-of-type{fill:#d9e2f2}
+.night .live .btn{background:#f7f0de;color:#14233d}.night .live .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #8fa3c4}
+.night .pickem button{color:#fff}
+.night .inks span{background:#4a658c}.night .inks i{box-shadow:0 0 0 1.5px rgba(247,240,222,.55)}.night .inks [aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffe6a3}
+.night .stage canvas{border-radius:2px}
+.night .mail1,.night .finish{--ink:#221f2b;--soft:#544f61;--accent:#6b4fa0;color:var(--ink)}
+.night .paint{opacity:.6}
+html .page:not(.night) .tell .tricky b,html .page:not(.night) .tell .ways a,html .page:not(.night) .go{color:#573b8f}
+html.moon{overflow-x:clip}
+@media(max-width:900px){.show .paint,.show:nth-of-type(even) .paint{left:-4.5%!important;width:109%!important}}
+.night .badge{box-shadow:0 3px 9px rgba(2,8,22,.5)}
+.night~.sound i b{background:#f3dfa6}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -743,11 +779,8 @@ const pond = (() => {
   let veil = null, easy = cut, sharp = 0, slow = 0, count = 0;
   const wet = $('water'); let q2 = wet.getContext('2d', { alpha: false }), dark = false, moon = null, face = null, sparks = [], stir = 0;
   const dice = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-  function rise(k) {
-    const m = document.querySelector('nav').getBoundingClientRect(), small = W < 700;
-    const R = small ? Math.min(W * .3, 128) : Math.min(150, Math.max(66, H * .155));
-    moon = small ? { x: m.left + m.width / 2, y: m.top + scrollY + m.height * .47, R } : { x: (calm.x + calm.rx - 50 + m.left) / 2 - R * .3, y: Math.max(R + 22, Math.min(H * .24, menu.y - menu.ry + R * .8)), R };
-    face = el('canvas'); const S = face.width = face.height = Math.ceil(R * 2 * k), c = face.getContext('2d'); c.scale(S / 200, S / 200);
+  function disc(S) {
+    const pic = el('canvas', { width: S, height: S }), c = pic.getContext('2d'); c.scale(S / 200, S / 200);
     c.beginPath(); c.arc(100, 100, 99, 0, TAU); c.clip();
     let v = c.createRadialGradient(84, 78, 10, 100, 100, 100); v.addColorStop(0, '#fffdf0'); v.addColorStop(.7, '#f8eecb'); v.addColorStop(1, '#dfcf9f'); c.fillStyle = v; c.fillRect(0, 0, 200, 200);
     // the dark seas, soft at the edges, then a few bright craters
@@ -759,6 +792,13 @@ const pond = (() => {
     c.strokeStyle = 'rgba(255,253,240,.3)'; c.lineWidth = 1.3; for (let i = 0; i < 9; i++) { const a = i * .74 + .3, l = 18 + dice(i) * 26; c.beginPath(); c.moveTo(92 + Math.cos(a) * 5, 168 + Math.sin(a) * 5); c.lineTo(92 + Math.cos(a) * l, 168 + Math.sin(a) * l); c.stroke(); }
     for (const [x, y, z] of [[92, 168, 4.5], [70, 86, 3], [52, 80, 2], [112, 142, 2.4], [130, 150, 2], [108, 126, 1.8], [146, 134, 2.2]]) { c.fillStyle = 'rgba(255,254,244,.75)'; c.beginPath(); c.arc(x, y, z, 0, TAU); c.fill(); }
     c.filter = 'none';
+    return pic;
+  }
+  function rise(k) {
+    const m = document.querySelector('nav').getBoundingClientRect(), small = W < 700;
+    const R = small ? Math.min(W * .3, 128) : Math.min(150, Math.max(66, H * .155));
+    moon = small ? { x: m.left + m.width / 2, y: m.top + scrollY + m.height * .47, R } : { x: (calm.x + calm.rx - 50 + m.left) / 2 - R * .3, y: Math.max(R + 22, Math.min(H * .24, menu.y - menu.ry + R * .8)), R };
+    face = disc(Math.ceil(R * 2 * k));
     sparks = Array.from({ length: small ? 120 : 260 }, (_, i) => { const d = dice(i) ** 1.7, y = moon.y + R * .8 + d * (H - moon.y), side = (dice(i + 500) + dice(i + 900) - 1);
       return { x: moon.x + side * (R * .95 + (y - moon.y) * .34), y, l: (4 + dice(i + 77) * 20) * (.7 + d * .8), a: (1 - side * side) * (1 - d * .45), p: dice(i + 33) * TAU, s: .7 + dice(i + 44) * 1.5 }; });
   }
@@ -1088,6 +1128,7 @@ const pond = (() => {
   });
   addEventListener('resize', () => { if (on) { size(); paint(); } });
   return {
+    moon: () => disc(240).toDataURL(),
     night(yes) { dark = yes; dipped = 0; wet.hidden = $('shade').hidden = !on || !dark; if (on && W) paint(); },
     run(yes) {
       cancelAnimationFrame(id); on = yes; cv.hidden = $('koi').hidden = !on; wet.hidden = $('shade').hidden = !on || !dark; drop();
@@ -1243,7 +1284,7 @@ const demos = {
       c.beginPath(); c.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) c.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); c.lineTo(...p.at(-1)); if (o.fill) c.fill(); c.stroke();
     }
     function paper() {
-      const [W, H] = fit(cv); g.fillStyle = '#fffdf5'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(90,120,140,.13)'; g.lineWidth = 1; g.beginPath(); for (let x = 24; x < W; x += 24) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 24; y < H; y += 24) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+      const [W, H] = fit(cv); g.fillStyle = night ? '#efe6cf' : '#fffdf5'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(90,120,140,.13)'; g.lineWidth = 1; g.beginPath(); for (let x = 24; x < W; x += 24) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 24; y < H; y += 24) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
       if (!strokes.length) { const S = Math.min(W * .3, H * .5), x = W / 2, y = H / 2; g.setLineDash([3, 10]); g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(70,95,115,.4)'; g.beginPath(); g.moveTo(x + S, y); g.bezierCurveTo(x + S * .6, y - S * .62, x - S * .3, y - S * .5, x - S * .62, y); g.lineTo(x - S * 1.08, y - S * .36); g.lineTo(x - S * .96, y); g.lineTo(x - S * 1.08, y + S * .36); g.lineTo(x - S * .62, y); g.bezierCurveTo(x - S * .3, y + S * .5, x + S * .6, y + S * .62, x + S, y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x + S * .62, y - S * .1, 4, 0, TAU); g.fillStyle = 'rgba(70,95,115,.4)'; g.fill(); }
       strokes.forEach(o => line(g, o, W, H));
     }
@@ -1420,7 +1461,7 @@ function journey() {
     len = 0; pts.forEach((p, i) => { if (i) len += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y); p.d = len; });
     marks = mid.map(([, y]) => pts.find(p => p.y >= y - 1).d);
     // the whole brush stroke is painted once, then uncovered as the koi passes
-    const c = Math.min(k, 1.5), g = line.getContext('2d'); line.width = W * c; line.height = H * c; g.scale(c, c); g.fillStyle = '#2b2530';
+    const c = Math.min(k, 1.5), g = line.getContext('2d'); line.width = W * c; line.height = H * c; g.scale(c, c); g.fillStyle = night ? '#f0e2b6' : '#2b2530';
     const wob = (n, d) => Math.sin(d * .021 + n) * .5 + Math.sin(d * .057 + n * 3) * .3 + Math.sin(d * .13 + n * 7) * .2, B = small ? 3.2 : 5.2;
     const side = s => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], h = Math.hypot(b.x - a.x, b.y - a.y) || 1, w = s * B * (1 + .55 * wob(s, p.d)) * Math.min(1, p.d / 60 + .15); return [p.x - (b.y - a.y) / h * w, p.y + (b.x - a.x) / h * w]; });
     g.beginPath(); [...side(1), ...side(-1).reverse()].forEach(p => g.lineTo(...p)); g.fill();
@@ -1442,7 +1483,7 @@ function journey() {
     end.classList.toggle('in', pos > len - 30);
   }
   const swim = now => {
-    if (seen && !box.isConnected) { watch.disconnect(); return; }
+    if (seen && !box.isConnected) { watch.disconnect(); removeEventListener('sky', lay); return; }
     seen = box.isConnected;
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (pts.length) {
@@ -1452,7 +1493,7 @@ function journey() {
     }
     requestAnimationFrame(swim);
   };
-  const watch = new ResizeObserver(lay); watch.observe(box);
+  const watch = new ResizeObserver(lay); watch.observe(box); addEventListener('sky', lay);
   if (still.matches) box.classList.add('calm'); else requestAnimationFrame(swim);
   return box;
 }
@@ -1464,7 +1505,7 @@ function path() {
   const ns = 'http://www.w3.org/2000/svg', art = document.createElementNS(ns, 'svg');
   art.setAttribute('aria-hidden', 'true');
   // bank, edge, water, light on the water
-  const strands = [['#d5bfa6', 104], ['#8fc2bf', 88], ['#a3d2cf', 74], ['#fff', 3, '26 74'], ['#fff', 2.4, '12 90']].map(([c, w, dash], i) => {
+  const strands = [['var(--bank,#d5bfa6)', 104], ['var(--edge,#8fc2bf)', 88], ['var(--sea,#a3d2cf)', 74], ['var(--glint,#fff)', 3, '26 74'], ['var(--glint,#fff)', 2.4, '12 90']].map(([c, w, dash], i) => {
     const p = document.createElementNS(ns, 'path');
     p.setAttribute('style', `fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;${dash ? `stroke-dasharray:${dash};opacity:.75;transform:translateX(${i === 3 ? -16 : 18}px)` : ''}`);
     art.append(p); return p;
@@ -1557,9 +1598,10 @@ const views = {
 };
 SITE.projects.forEach((p, i) => views[p.id] = () => story(p, i));
 let night = !!SITE.night, tinted;
+document.documentElement.style.setProperty('--moon', `url(${pond.moon()})`);
 try { night = (localStorage.getItem('portfolio-sky') || (night ? 'night' : 'day')) === 'night'; } catch {}
 const sky = () => {
-  const yes = night && !views[where()];
+  const yes = night;
   $('page').classList.toggle('night', yes); document.documentElement.classList.toggle('moon', yes);
   $('sky').lastElementChild.textContent = night ? 'day' : 'full moon';
   $('sky').setAttribute('aria-label', night ? 'Switch to day' : 'Switch to a full moon night');
@@ -1567,7 +1609,7 @@ const sky = () => {
 };
 $('sky').onclick = () => {
   night = !night; try { localStorage.setItem('portfolio-sky', night ? 'night' : 'day'); } catch {}
-  sky();
+  sky(); dispatchEvent(new Event('sky'));
 };
 new ResizeObserver(() => { const w = $('sound').offsetWidth; $('sky').style.right = (w ? w + (innerWidth > 640 ? 20 : 16) : 12) + 'px'; }).observe($('sound'));
 const show = () => {
