@@ -8,6 +8,7 @@ Everything is in `index.html`, with no install and no build step. To change the 
 
 ## Projects inside
 
+- **Mustang View**: walk around a stone village in the mountains of Nepal ([code](https://github.com/Apparlim/mustang-view))
 - **Sound Field**: a headphone game about finding animals by ear ([code](https://github.com/Apparlim/sound-field))
 - **Spot the Phish**: guess which emails are scams
 - **Draw a Fish**: draw any fish and it comes alive
