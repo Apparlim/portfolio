@@ -721,7 +721,12 @@ $('foot').append(el('a', { href: '#home', textContent: '© ' + new Date().getFul
 
 /* ---- fish that visitors draw: kept only in their own browser ---- */
 const drawn = [];
-try { for (const d of JSON.parse(localStorage.getItem('my-fish') || '[]').slice(-4)) if (/^data:image\/png/.test(d)) { const i = new Image(); i.onload = () => drawn.push(i); i.src = d; } } catch {}
+// drawn fish live until the page is refreshed. they stay while you move around, and when you come back with the back button
+try {
+  localStorage.removeItem('my-fish');
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') sessionStorage.removeItem('my-fish');
+} catch {}
+try { for (const d of JSON.parse(sessionStorage.getItem('my-fish') || '[]').slice(-4)) if (/^data:image\/png/.test(d)) { const i = new Image(); i.onload = () => drawn.push(i); i.src = d; } } catch {}
 // bend a flat picture along a line of points: thin slices, each following the one in front
 function wriggle(g, img, s, L, phase, flip, a = 1) {
   const n = 64, N = s.length - 1, w = img.width, h = img.height, H = L * h / w;
@@ -1283,7 +1288,7 @@ const demos = {
       const W = cv.clientWidth, all = strokes.flatMap(o => o.p.map(([x, y]) => [x - o.w / 2, y - o.w / 2, x + o.w / 2, y + o.w / 2])), x0 = Math.min(...all.map(a => a[0])), y0 = Math.min(...all.map(a => a[1])), x1 = Math.max(...all.map(a => a[2])), y1 = Math.max(...all.map(a => a[3]));
       const w = Math.max(.03, x1 - x0), h = Math.max(.03, y1 - y0), k = 300 / Math.max(w, h), img = el('canvas', { width: Math.ceil(w * k) + 8, height: Math.ceil(h * k) + 8 }), c = img.getContext('2d'); c.translate(4 - x0 * k, 4 - y0 * k); strokes.forEach(o => line(c, o, k, k));
       drawn.push(img); if (drawn.length > 4) drawn.shift();
-      try { localStorage.setItem('my-fish', JSON.stringify(drawn.map(i => { if (i.src) return i.src; return i.toDataURL('image/png'); }))); } catch {}
+      try { sessionStorage.setItem('my-fish', JSON.stringify(drawn.map(i => { if (i.src) return i.src; return i.toDataURL('image/png'); }))); } catch {}
       const H = pondcv.clientHeight; leap = { img, t: 0, x: (x0 + w / 2) * W, y: (y0 + h / 2) * W, L: w * W, to: [W * (.3 + Math.random() * .4), H * .6] };
       mode = 'pond'; setup(); more.focus({ preventScroll: true });
       if (still.matches) { join(leap); leap = null; requestAnimationFrame(draw); }
