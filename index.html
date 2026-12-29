@@ -71,12 +71,13 @@ const SITE = {
   // "Write to me" page. "" means no link. Take your phone number out of it first.
   resume: "",
 
-  // Smaller things you made. They float past on paper boats at the end of the Projects page.
-  // [name, where or when, one short sentence, address of the code or the live page]
+  // The paper boat at the end of the Projects page.
+  // [name, what and when, one short sentence, address of the code or the live page, one more line or ""]
+  boatsTitle: "My research",
   boats: [
-    ["SpaceMed AI", "HackMIT 2025, semi-finalist", "ask your smart glasses for health advice, or call for help with just your voice.", "https://github.com/apparlim/hackmit2025"]
+    ["PatchProof", "research project, 2026", "when an AI fixes a security bug, did it close the hole, or only block the one example it was shown? this checks.", "https://github.com/Apparlim/patchproof",
+      "i tested it on 7 real bugs in popular python packages. it caught the 2 official fixes that turned out to be incomplete."]
   ],
-
   // The "Off the clock" page: a song and a place. The words are yours, change them any time.
   song: { name: "Chhekyo Chhekyo", by: "Nepathya, from Nepal", picture: "song", alt: "Painting of a father and son listening to a small radio on a foggy hill at night",
     text: ["my dad loved this song, and so do i. it's really nostalgic, and i think anyone will love it.", "nepathya feels nepali, and it touches me."],
@@ -577,7 +578,7 @@ main.projects>h2{font-size:clamp(50px,7vw,76px);line-height:1;margin:0 0 4px}
 .harbour ul{grid-template-columns:1fr 1fr}.badge{left:-5px}
 .stage1 .live.frame iframe,.stage1 .cover{height:clamp(420px,66vh,560px)}
 }
-@media(min-width:601px){.harbour ul.solo{display:block}.harbour .solo li{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:34px;text-align:left}.harbour .solo svg{grid-row:1/5;width:190px;height:132px;align-self:center;margin:0}.harbour .solo li p{text-align:left;max-width:400px}.harbour .solo li a{justify-self:start}.harbour .solo h3{font-size:38px}}
+@media(min-width:601px){.harbour ul.solo{display:block}.harbour .solo li{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:34px;text-align:left}.harbour .solo svg{grid-row:1/7;width:190px;height:132px;align-self:center;margin:0}.harbour .solo li p{text-align:left;max-width:520px;font-size:25px}.harbour .solo li .found{margin-top:8px;font-size:22px;opacity:.88}.harbour .solo li a{justify-self:start}.harbour .solo h3{font-size:38px}}
 @media(max-width:600px){.harbour ul.solo{grid-template-columns:1fr}}
 @media(max-width:480px){.harbour ul{gap:28px 16px}.harbour svg{width:112px;height:78px}.harbour li h3{font-size:26px}.harbour{padding-inline:14px}}
 /* full moon on the front page */
@@ -1374,8 +1375,8 @@ function projects() {
   });
   const boat = `<svg viewBox="0 0 150 104" aria-hidden="true"><path fill="#4b8a88" opacity=".35" d="M14 92c30-9 92-9 122 0-30 11-92 11-122 0z"/><path class="sail" d="M75 8L110 62H40z"/><path fill="#2b2530" opacity=".13" d="M75 8L110 62H75z"/><path fill="#fffefb" d="M8 48l34 14h66l34-14-26 42H34z"/><path fill="#2b2530" opacity=".1" d="M75 62h33l34-14-26 42H75z"/><path fill="none" stroke="#2b2530" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" d="M75 8L110 62M75 8L40 62M75 8v82M8 48l34 14h66l34-14-26 42H34z"/></svg>`;
   return [el('h2', { textContent: 'Things I made' }), el('p', { className: 'lead3', textContent: "you don't have to read about them. go on, play." }), ...shows,
-    ...(SITE.boats.length ? [el('section', { className: 'harbour' }, el('h2', { textContent: 'Also floating around' }), el('ul', { className: SITE.boats.length < 2 ? 'solo' : '' }, ...SITE.boats.map(([name, when, text, url], i) => {
-      const li = el('li'); li.innerHTML = boat; li.append(el('h3', { textContent: name }), el('b', { textContent: when }), el('p', { textContent: text }), ...(url ? [link({ url, label: 'see the code' })] : [])); return li; })))] : [])];
+    ...(SITE.boats.length ? [el('section', { className: 'harbour' }, el('h2', { textContent: SITE.boatsTitle }), el('ul', { className: SITE.boats.length < 2 ? 'solo' : '' }, ...SITE.boats.map(([name, when, text, url, more], i) => {
+      const li = el('li'); li.innerHTML = boat; li.append(el('h3', { textContent: name }), el('b', { textContent: when }), el('p', { textContent: text }), ...(more ? [el('p', { className: 'found', textContent: more })] : []), ...(url ? [link({ url, label: 'see the research' })] : [])); return li; })))] : [])];
 }
 
 /* ---- who I am: a scrapbook page ---- */

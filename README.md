@@ -11,6 +11,7 @@ Everything is in `index.html`, with no install and no build step. To change the 
 - **Sound Field**: a headphone game about finding animals by ear ([code](https://github.com/Apparlim/sound-field))
 - **Spot the Phish**: guess which emails are scams
 - **Draw a Fish**: draw any fish and it comes alive
+- **PatchProof**: a research project that checks if a security fix closes the hole or only the reported example ([code](https://github.com/Apparlim/patchproof))
 
 ## Credits
 
