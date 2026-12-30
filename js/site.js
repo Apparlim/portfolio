@@ -34,7 +34,7 @@ const SITE = {
     { place: "Kathmandu", where: "Nepal", year: "2018", drawing: "kathmandu", text: "where i'm from. i wrote my first lines of code in nepal, and had a lot of late nights because of it." },
     { place: "Seoul", where: "Korea", year: "2023", drawing: "seoul", text: "a summer at Seoul Smart AI City. i presented ideas for AI in cities to Korea's Ministry of Science and *more than 50 delegates* from around the world." },
     { place: "Denton", where: "Texas", year: "2024", drawing: "denton", text: "University of North Texas. i worked in the network security lab, got into the *top 5% in ImaginaryCTF*, a security contest, and finished my degree in 2026." },
-    { place: "Cambridge", where: "Massachusetts", year: "2025", drawing: "cambridge", text: "HackMIT. two of us built a health helper you can talk to, and reached the semi-finals." },
+    { place: "Cambridge", where: "Massachusetts", year: "2025", drawing: "cambridge", text: "HackMIT. two of us built a health helper you can talk to." },
     { place: "San Francisco", where: "California", year: "2025", drawing: "sanfrancisco", text: "Cal Hacks. we built a fighting game you play with your voice. i also learned a lot about startup ideas, and met great people." }
   ],
 
