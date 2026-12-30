@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound field</title>
+<style>@font-face { font-family: Jost; font-weight: 600; src: url(jost-600.woff2); }
+@font-face { font-family: Jost; font-weight: 800; src: url(jost-800.woff2); }
+:root { color-scheme: dark; --ink: #17241a; --sun: #ffd23f; --glass: rgba(20, 38, 24, .8); }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #7fb24a; }
+
+/* White letters with a dark edge, readable over any part of the picture. */
+body {
+  color: #fff;
+  font: 600 18px/1.3 Jost, "Century Gothic", "Trebuchet MS", sans-serif;
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  user-select: none;
+  -webkit-user-select: none;
+}
+p { margin: 0; text-wrap: balance; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: 0; }
+#view:active { cursor: grabbing; }
+section, #compass, #log, #notice, #chevron { position: fixed; z-index: 2; }
+.on-title .in-game, .on-result .in-game { display: none !important; }
+body:not(.on-title) #title { display: none; }
+
+button {
+  min-height: 46px; padding: 6px 16px; border: 2px solid #fff; border-radius: 4px;
+  background: var(--glass); color: #fff; font: inherit; cursor: pointer; touch-action: manipulation;
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+}
+button:hover:not(:disabled) { background: #2f5a35; }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: var(--sun); border-color: var(--ink); color: var(--ink); -webkit-text-stroke: 0; font-weight: 800; }
+button.main:hover:not(:disabled) { background: #ffe27a; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+kbd { font: inherit; font-size: 13px; -webkit-text-stroke: 0; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #fff; color: var(--ink); }
+
+/* title */
+#title { left: clamp(16px, 5vw, 72px); top: 50%; translate: 0 -50%; width: min(400px, 100% - 32px); }
+h1 { margin: 0 0 4px; font-size: clamp(46px, 9vw, 72px); font-weight: 800; line-height: .95; letter-spacing: -.02em; white-space: nowrap; -webkit-text-stroke: 9px var(--ink); }
+.ears { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
+#levels { display: grid; gap: 8px; }
+#levels button { display: grid; grid-template-columns: 1fr auto; padding: 7px 16px; text-align: left; font-size: 21px; line-height: 1.15; border-width: 0 0 2px; border-radius: 3px; }
+#levels button:hover { translate: 6px 0; border-color: var(--sun); }
+#levels small { grid-column: 1; font-size: 15px; opacity: .9; }
+#levels i { grid-area: 1 / 2 / 3 / 3; align-self: center; font-style: normal; font-size: 16px; color: var(--sun); }
+
+/* things you found, top left */
+#log { left: clamp(14px, 3vw, 40px); top: 16px; display: grid; gap: 2px; font-size: 20px; }
+#log div { display: flex; align-items: center; gap: 6px; animation: slide .35s ease-out; }
+#log svg { width: 32px; height: 32px; }
+#log b { font-weight: 600; color: var(--sun); }
+@keyframes slide { from { transform: translateX(-30px); opacity: 0; } }
+
+/* map and goal, top right */
+#compass { right: clamp(12px, 2.5vw, 34px); top: 14px; display: grid; justify-items: end; gap: 6px; }
+#map { width: clamp(104px, 19vmin, 168px); filter: drop-shadow(0 3px 5px #0006); -webkit-text-stroke: 0; }
+#quest { padding: 2px 4px 3px 28px; border-bottom: 3px solid var(--sun); background: linear-gradient(90deg, transparent, #14261899 30%); }
+
+#chevron { left: 50%; top: 33%; width: 34px; height: 20px; translate: -50% 0; background: var(--sun); clip-path: polygon(0 0, 50% 55%, 100% 0, 50% 100%); filter: drop-shadow(0 2px 0 var(--ink)); }
+.answered #chevron { display: none; }
+
+/* speech */
+#talk { left: 50%; bottom: 16px; translate: -50% 0; width: min(760px, 100% - 24px); }
+.box { position: relative; min-height: 82px; padding: 20px 24px 12px; border-radius: 6px 26px 6px 26px; background: var(--glass); border: 3px solid #fff; }
+.box b { position: absolute; left: 18px; top: -17px; padding: 1px 16px; border-radius: 3px; rotate: -2deg; background: var(--sun); color: var(--ink); font-weight: 800; -webkit-text-stroke: 0; }
+#line { font-size: clamp(18px, 2.7vw, 22px); text-wrap: balance; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.keys button { flex: 1 1 auto; white-space: nowrap; }
+#left, #right { flex: 0 0 58px; }
+#quit { position: absolute; right: 12px; top: -30px; min-height: 28px; padding: 0 12px; border: 0; font-size: 15px; }
+
+/* result */
+#result { left: 50%; top: 50%; translate: -50% -50%; width: min(470px, 100% - 28px); padding: 24px; text-align: center; border: 3px solid #fff; border-radius: 6px 34px 6px 34px; background: var(--glass); }
+#total { display: block; font-size: 104px; font-weight: 800; line-height: .95; color: var(--sun); -webkit-text-stroke: 9px var(--ink); }
+#resultText { margin-top: 10px; }
+
+#notice { right: 20px; bottom: 26px; max-width: calc(100% - 40px); padding: 10px 18px; border-radius: 14px; background: #f3f7ead9; color: var(--ink); -webkit-text-stroke: 0; opacity: 0; transform: translateX(20px); transition: .35s; pointer-events: none; }
+#notice.on { opacity: 1; transform: none; }
+
+@media (max-width: 900px) { .on-result #log { display: none; } }
+@media (max-width: 620px) {
+  kbd { display: none; }
+  body { font-size: 16px; }
+  button { padding: 6px 12px; }
+  #left, #right { flex: 1 0 20%; }
+  #listen, #point { flex: 1 1 42%; }
+  #title { top: auto; bottom: 14px; translate: 0 0; }
+  #levels { gap: 6px; }
+}
+@media (max-height: 560px) { .box { min-height: 60px; padding: 14px 20px 8px; } .ears { margin: 6px 0; } #levels small { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="on-title">
+<canvas id="view" tabindex="0" aria-label="The field. Drag, or use the left and right arrow keys, to turn around."></canvas>
+
+<div id="log" aria-hidden="true"></div>
+
+<div id="compass" class="in-game">
+  <svg id="map" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+  <p id="quest"></p>
+</div>
+
+<div id="chevron" class="in-game" aria-hidden="true"></div>
+
+<section id="title">
+  <h1>Sound field</h1>
+  <p>Put on headphones. Find the animal with your ears.</p>
+  <div class="ears"><span>Test:</span><button id="testLeft">Left ear</button><button id="testRight">Right ear</button></div>
+  <div id="levels"></div>
+</section>
+
+<section id="talk" class="in-game">
+  <div class="box"><b id="speaker">Mira</b><p id="line" aria-live="polite"></p></div>
+  <div class="keys">
+    <button id="left" aria-label="Turn left">◀</button>
+    <button id="right" aria-label="Turn right">▶</button>
+    <button id="listen"><kbd>R</kbd><span id="listenText">Listen again</span></button>
+    <button id="point" class="main"><kbd>Space</kbd><span id="pointText">It's this way!</span></button>
+  </div>
+  <button id="quit">Leave</button>
+</section>
+
+<section id="result" hidden>
+  <p id="resultLevel"></p>
+  <strong id="total"></strong>
+  <p>out of 500</p>
+  <p id="resultText"></p>
+  <div class="keys"><button id="again" class="main">Play again</button><button id="onward">Next level</button><button id="toTitle">All levels</button></div>
+</section>
+
+<div id="notice" role="status"></div>
+<script>{ const P = {"pictures/bee.webp": "pictures/bee.webp", "pictures/bird.webp": "pictures/bird.webp", "pictures/dog.webp": "pictures/dog.webp", "pictures/duck.webp": "pictures/duck.webp", "pictures/field.webp": "pictures/field.webp", "pictures/frog.webp": "pictures/frog.webp", "pictures/grass-0.webp": "pictures/grass-0.webp", "pictures/grass-1.webp": "pictures/grass-1.webp", "pictures/grass-2.webp": "pictures/grass-2.webp", "pictures/mira-back-body.webp": "pictures/mira-back-body.webp", "pictures/mira-back-scarf.webp": "pictures/mira-back-scarf.webp", "pictures/mira-title-body.webp": "pictures/mira-title-body.webp", "pictures/mira-title-scarf.webp": "pictures/mira-title-scarf.webp", "pictures/owl.webp": "pictures/owl.webp"}, d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+Object.defineProperty(HTMLImageElement.prototype, 'src', { ...d, set(v) { d.set.call(this, P[v] || v); } }); }</script>
+<script>// The rules of the game. No sound or drawing here, so it is easy to test.
+// Angles are in degrees: 0 is in front of you, 90 is right, 180 is behind, 270 is left.
+
+const ROUNDS = 5;
+const LISTENS = 3;   // how many times you may hear each sound
+
+const LEVELS = [
+  { id: 'meadow', name: 'Meadow', about: 'Sounds only come from in front', front: true },
+  { id: 'forest', name: 'Forest', about: 'Sounds can also come from behind' },
+  { id: 'cave', name: 'Cave', about: 'Echoes try to trick you', echo: true },
+  { id: 'chase', name: 'Chase', about: 'The animal moves. Where does it stop?', moves: true }
+];
+
+const wrap = angle => ((angle % 360) + 360) % 360;
+
+// Shortest distance between two directions, 0 to 180.
+function gap(a, b) {
+  const d = Math.abs(wrap(a) - wrap(b));
+  return Math.min(d, 360 - d);
+}
+
+// Within 5 degrees is a perfect 100. At 60 degrees or more it is 0.
+function scoreFor(miss) {
+  if (miss <= 5) return 100;
+  return Math.max(0, Math.round(100 * (60 - miss) / 55));
+}
+
+// Front and back are easy to mix up: 30 degrees sounds a lot like 150.
+const mirrored = angle => wrap(180 - angle);
+function mixedUpFrontAndBack(guess, answer) {
+  return gap(guess, answer) > 45 && gap(mirrored(guess), answer) < 25;
+}
+
+// Choose where a sound hides. A moving sound also gets the place it starts from.
+function newRound(level, random = Math.random) {
+  const end = level.front ? wrap(-85 + random() * 170) : wrap(random() * 360);
+  let start = end;
+  if (level.moves) start = end + (random() < .5 ? -1 : 1) * (100 + random() * 100);
+  return { start, end };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { ROUNDS, LISTENS, LEVELS, wrap, gap, scoreFor, mirrored, mixedUpFrontAndBack, newRound };
+}
+</script>
+<script>// Every animal call is made from maths, so there are no sound files to download.
+
+// Lets one band of pitch through, like the shape of an animal's throat.
+function band(rate, pitch, width) {
+  const r = Math.exp(-Math.PI * width / rate);
+  const c = 2 * r * Math.cos(2 * Math.PI * pitch / rate);
+  let y1 = 0, y2 = 0;
+  return x => {
+    const y = (1 - r) * x + c * y1 - r * r * y2;
+    y2 = y1;
+    y1 = y;
+    return y;
+  };
+}
+
+// Volume that rises quickly, holds, then fades. p runs from 0 to 1.
+const swell = (p, attack = .1, release = .4) =>
+  p < 0 || p > 1 ? 0 : Math.min(1, p / attack, (1 - p) / release);
+
+const noise = () => Math.random() * 2 - 1;
+
+// Each voice: total length in seconds, when its notes start, how long a note is,
+// and a function that makes the sound. "p" is how far through the note we are.
+const VOICES = {
+  dog: {
+    length: 1.3, notes: [0, .42], note: .22,
+    make(rate) {
+      const a = band(rate, 750, 260), b = band(rate, 1500, 400), c = band(rate, 3200, 900);
+      let phase = 0;
+      return p => {
+        phase += (260 + 330 * Math.sin(Math.PI * Math.min(1, p * 1.3))) / rate;
+        const x = ((phase % 1) * 2 - 1 + noise() * .7) * swell(p, .08, .6);
+        return a(x) * 3 + b(x) * 2 + c(x) * 2;
+      };
+    }
+  },
+  duck: {
+    length: 1.5, notes: [0, .3, .6], note: .22,
+    make(rate) {
+      const a = band(rate, 1150, 180), b = band(rate, 2400, 300), c = band(rate, 4200, 700);
+      let phase = 0;
+      return p => {
+        phase += (250 - 70 * p) / rate;
+        const x = ((phase % 1) * 2 - 1 + noise() * .2) * swell(p, .1, .35);
+        return a(x) * 3 + b(x) * 3 + c(x) * 2;
+      };
+    }
+  },
+  frog: {
+    length: 1.4, notes: [0, .5], note: .36,
+    make(rate) {
+      const a = band(rate, 700, 200), b = band(rate, 1700, 300), c = band(rate, 3500, 800);
+      let phase = 0;
+      return p => {
+        phase += (38 + 34 * p) / rate;
+        const click = Math.exp(-(phase % 1) * 9);
+        const x = (noise() * .8 + Math.sin(phase * 40)) * click * swell(p, .1, .15);
+        return a(x) * 3 + b(x) * 3 + c(x) * 2;
+      };
+    }
+  },
+  owl: {
+    length: 1.9, notes: [0, .55, .85], note: .28,
+    make(rate) {
+      const breath = band(rate, 2600, 1500);
+      let phase = 0;
+      return p => {
+        phase += (560 + 50 * Math.sin(Math.PI * p)) / rate;
+        const t = 2 * Math.PI * phase;
+        const tone = Math.sin(t) + .4 * Math.sin(2 * t) + .25 * Math.sin(3 * t);
+        return (tone * .5 + breath(noise()) * 1.2) * swell(p, .2, .4);
+      };
+    }
+  },
+  bird: {
+    length: 1.3, notes: [0, .16, .32, .6, .74], note: .11,
+    make(rate) {
+      let phase = 0;
+      return p => {
+        phase += (2600 + 2400 * Math.sin(Math.PI * p * .9)) / rate;
+        const t = 2 * Math.PI * phase;
+        return (Math.sin(t) + .3 * Math.sin(2 * t) + noise() * .12) * swell(p, .15, .4);
+      };
+    }
+  },
+  bee: {
+    length: 1.5, notes: [0], note: 1.4,
+    make(rate) {
+      const a = band(rate, 900, 500), b = band(rate, 2800, 1200);
+      let phase = 0;
+      return p => {
+        phase += (215 + 14 * Math.sin(p * 40) + 8 * Math.sin(p * 97)) / rate;
+        const x = ((phase % 1) * 2 - 1 + noise() * .35) * swell(p, .1, .15);
+        return a(x) * 2 + b(x) * 3 + x * .2;
+      };
+    }
+  }
+};
+
+// One full call as a list of samples, all animals at the same loudness.
+function synth(name, rate) {
+  const voice = VOICES[name];
+  const out = new Float32Array(Math.round(voice.length * rate));
+  for (const start of voice.notes) {
+    const make = voice.make(rate), first = Math.round(start * rate), n = Math.round(voice.note * rate);
+    for (let i = 0; i < n && first + i < out.length; i++) out[first + i] += make(i / n);
+  }
+  let energy = 0, count = 0, peak = 0;
+  for (const x of out) if (x) { energy += x * x; count++; peak = Math.max(peak, Math.abs(x)); }
+  const gain = Math.min(.2 / Math.sqrt(energy / count), .95 / peak);
+  return out.map(x => x * gain);
+}
+
+// Plays calls from any direction. The browser's HRTF panner copies how a
+// real head and ears change a sound, which is what makes it feel 3D.
+class Speaker {
+  constructor() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new Context();
+    this.buffers = {};
+    this.now = null;
+    this.out = this.ctx.createDynamicsCompressor();
+    this.out.connect(this.ctx.destination);
+    this.cave = this.ctx.createConvolver();
+    this.cave.buffer = this.echo();
+    this.cave.connect(this.out);
+  }
+
+  // A cave: a few clear echoes, then a long fading wash.
+  echo() {
+    const rate = this.ctx.sampleRate, n = Math.round(rate * 1.6), b = this.ctx.createBuffer(2, n, rate);
+    for (let ear = 0; ear < 2; ear++) {
+      const d = b.getChannelData(ear);
+      for (let i = 0; i < n; i++) d[i] = noise() * .25 * Math.exp(-i / rate * 3.6);
+      for (const s of [.09, .17, .31]) d[Math.round((s + ear * .013) * rate)] += .8;
+    }
+    return b;
+  }
+
+  buffer(name) {
+    if (!this.buffers[name]) {
+      const samples = synth(name, this.ctx.sampleRate);
+      const b = this.ctx.createBuffer(1, samples.length, this.ctx.sampleRate);
+      b.copyToChannel(samples, 0);
+      this.buffers[name] = b;
+    }
+    return this.buffers[name];
+  }
+
+  // "direction" is a function: seconds since the start -> angle from the nose.
+  async play(name, { direction, times = 3, echo = false, done = () => {} }) {
+    this.stop();
+    const token = this.now = {};
+    await this.ctx.resume();
+    if (this.now !== token) return;
+
+    const source = this.ctx.createBufferSource(), panner = this.ctx.createPanner(), dry = this.ctx.createGain();
+    source.buffer = this.buffer(name);
+    source.loop = true;
+    panner.panningModel = 'HRTF';
+    panner.distanceModel = 'linear';
+    panner.rolloffFactor = 0;
+    source.connect(panner).connect(dry).connect(this.out);
+    dry.gain.value = echo ? .8 : 1;
+    if (echo) {
+      const wet = this.ctx.createGain();
+      wet.gain.value = .3;
+      source.connect(wet).connect(this.cave);
+      token.wet = wet;
+    }
+
+    const began = this.ctx.currentTime;
+    const steer = smooth => {
+      const a = direction(this.ctx.currentTime - began) * Math.PI / 180;
+      const x = Math.sin(a) * 2, z = -Math.cos(a) * 2;
+      if (!panner.positionX) panner.setPosition(x, 0, z);
+      else if (smooth) {
+        panner.positionX.setTargetAtTime(x, this.ctx.currentTime, .02);
+        panner.positionZ.setTargetAtTime(z, this.ctx.currentTime, .02);
+      } else {
+        panner.positionX.value = x;
+        panner.positionZ.value = z;
+      }
+    };
+    steer(false);
+    token.timer = setInterval(() => steer(true), 25);
+    token.source = source;
+    token.dry = dry;
+    source.start();
+    source.stop(began + source.buffer.duration * times);
+    source.onended = () => {
+      clearInterval(token.timer);
+      if (this.now === token) { this.now = null; done(); }
+    };
+  }
+
+  stop() {
+    const old = this.now;
+    this.now = null;
+    if (!old || !old.source) return;
+    clearInterval(old.timer);
+    const t = this.ctx.currentTime;
+    for (const g of [old.dry, old.wet]) if (g) g.gain.setTargetAtTime(0, t, .015);   // fade, so it doesn't click
+    old.source.stop(t + .1);
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { VOICES, synth };
+</script>
+<script>// Pictures. Each animal is drawn around the point 0,0 and is about 100 units tall.
+
+const eye = (x, y, r = 5) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1a26"/><circle cx="${x + r * .3}" cy="${y - r * .35}" r="${r * .32}" fill="#fff"/>`;
+
+const ANIMALS = {
+  owl: { name: 'the owl', art: `
+    <path fill="#8a5f47" d="M-36 40C-46-6-40-34-34-52L-14-40H14L34-52C40-34 46-6 36 40 24 56-24 56-36 40Z"/>
+    <path fill="#6d4837" d="M20 44C38 34 42 8 38-20 46 2 46 26 36 40Z"/>
+    <ellipse cx="0" cy="24" rx="22" ry="25" fill="#e8c9a0"/>
+    <path fill="none" stroke="#a8795a" stroke-width="3" stroke-linecap="round" d="M-10 14l5 5 5-5 5 5 5-5M-10 28l5 5 5-5 5 5 5-5"/>
+    <circle cx="-15" cy="-18" r="16" fill="#fff3d6"/><circle cx="15" cy="-18" r="16" fill="#fff3d6"/>
+    ${eye(-13, -18, 8)}${eye(13, -18, 8)}<path fill="#f2a33c" d="M-6-8H6L0 5Z"/>` },
+  frog: { name: 'the frog', art: `
+    <ellipse cx="-34" cy="38" rx="20" ry="12" fill="#4f9445"/><ellipse cx="34" cy="38" rx="20" ry="12" fill="#4f9445"/>
+    <ellipse cx="0" cy="20" rx="40" ry="31" fill="#76bd55"/><ellipse cx="0" cy="32" rx="26" ry="18" fill="#d9eda2"/>
+    <circle cx="-19" cy="-13" r="15" fill="#76bd55"/><circle cx="19" cy="-13" r="15" fill="#76bd55"/>
+    <circle cx="-19" cy="-14" r="10" fill="#fff8dc"/><circle cx="19" cy="-14" r="10" fill="#fff8dc"/>${eye(-18, -13, 6)}${eye(18, -13, 6)}
+    <path fill="none" stroke="#2e6431" stroke-width="4" stroke-linecap="round" d="M-22 10Q0 26 22 10"/>` },
+  duck: { name: 'the duck', art: `
+    <path fill="#f3d05b" d="M-44 14C-34 22-22 16-12 12L34 14C44 40 20 50-4 50-30 50-42 36-44 14Z"/>
+    <path fill="#d9ab37" d="M-22 24C-8 18 12 20 20 28 10 42-12 42-22 24Z"/>
+    <circle cx="16" cy="-14" r="26" fill="#f3d05b"/><path fill="#f3d05b" d="M-6 0H38L34 26H-2Z"/>
+    <path fill="#f08a3c" d="M36-20C54-18 60-12 60-8 54-2 42-2 34-6Z"/>${eye(24, -20, 5)}` },
+  dog: { name: 'the dog', art: `
+    <path fill="#c98d56" d="M-28 50C-34 20-20 4 0 4S34 20 28 50Z"/><path fill="#f5e3c4" d="M-13 50C-16 28-8 18 0 18S16 28 13 50Z"/>
+    <ellipse cx="0" cy="-18" rx="31" ry="29" fill="#c98d56"/>
+    <path fill="#7d4e30" d="M-24-40C-46-40-46-8-36 2-26 0-24-18-18-34ZM24-40C46-40 46-8 36 2 26 0 24-18 18-34Z"/>
+    <ellipse cx="0" cy="-6" rx="17" ry="14" fill="#f5e3c4"/>${eye(-12, -23)}${eye(12, -23)}
+    <ellipse cx="0" cy="-12" rx="7" ry="5" fill="#1d1a26"/><path fill="#e8626a" d="M-6-1H6V7A6 6 0 0 1-6 7Z"/>` },
+  bird: { name: 'the bird', art: `
+    <path fill="#3b6fa8" d="M-28 14L-60 2-54 24-30 32Z"/>
+    <path fill="#5fa3dc" d="M-36 16C-34-10-14-36 14-36 36-36 42-16 38 4 32 34 10 46-10 44-28 42-36 32-36 16Z"/>
+    <path fill="#ffb48a" d="M38 0C34 32 12 46-8 44 2 26 16 8 38 0Z"/>
+    <path fill="#3b6fa8" d="M-28 12C-14 2 2 6 8 14 0 32-18 34-28 12Z"/>
+    <path fill="#f2a33c" d="M37-20L56-12 37-5Z"/>${eye(20, -17)}
+    <path fill="none" stroke="#f2a33c" stroke-width="4" stroke-linecap="round" d="M-6 44v10M6 43v11"/>` },
+  bee: { name: 'the bee', art: `
+    <ellipse cx="-14" cy="-26" rx="15" ry="25" fill="#d9f0f2" opacity=".9" transform="rotate(-24 -14 -26)"/>
+    <ellipse cx="12" cy="-28" rx="15" ry="25" fill="#fff" opacity=".9" transform="rotate(16 12 -28)"/>
+    <ellipse cx="0" cy="14" rx="40" ry="27" fill="#f8cb46"/>
+    <path fill="#33262b" d="M-20-9.500Q-26 14-20 37L-8 40Q-14 14-8-12ZM4-13Q-2 14 4 41L16 38.500Q10 14 16-10.500Z"/>
+    ${eye(28, 8)}<path fill="none" stroke="#33262b" stroke-width="3" stroke-linecap="round" d="M24-8Q28-24 40-24M32-3Q40-14 50-12M24 20Q30 26 35 20"/>` }
+};
+
+</script>
+<script>// Shows the field. Everything here is a ready-made picture on a plain 2D canvas,
+// so it doesn't need WebGL or a strong graphics chip. The pictures come from art/.
+//
+// Positions use "slope": how far something is sideways or up, divided by how far away it is.
+// The eye is 2.35 m above the ground, so ground that is d metres away sits at -2.35 / d.
+
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TREES = [[6,-11],[6,14],[-33,7],[-37,-6],[15,-39],[10,23],[21,13],[5,-21],[-22,25],[19,-44],[-22,34],[-26,-45],[-48,-35],[-30,43],[-9,24],[-10,-14],[-10,9],[-45,17],[35,20],[-10,-24],[-31,-14],[-31,20],[37,41],[36,-13],[-8,35],[14,2],[-18,-2],[-44,10],[18,36],[0,-41],[49,-18],[4,39],[38,2],[27,-23],[42,14],[-15,-32]];
+
+function makeView(canvas, animals) {
+  const g = canvas.getContext('2d', { alpha: false, willReadFrequently: true });   // drawn without the graphics chip
+  const EYE = 2.35, FIELD = { top: .55, bottom: -1 };
+  const MIRA = { left: -.16, right: .16, top: -.1, bottom: -.55, feet: -EYE / 4.6 };
+  const ANIMAL_AWAY = 8.5, TURN = Math.PI * 2;
+
+  const pictures = {};
+  const load = name => {
+    const img = pictures[name] = new Image();
+    img.src = `pictures/${name}.webp`;
+  };
+  ['field', 'mira-title-body', 'mira-title-scarf', 'mira-back-body', 'mira-back-scarf', 'grass-0', 'grass-1', 'grass-2', ...animals].forEach(load);
+  const ready = img => img.complete && img.naturalWidth > 0;
+
+  // Sunlight from the top left and a darker bottom edge. Painted once, very small, then stretched:
+  // a full-size CSS gradient here halved the speed on a laptop without a working graphics chip.
+  const light = document.createElement('canvas');
+  light.width = 160; light.height = 90;
+  {
+    const l = light.getContext('2d'), sun = l.createRadialGradient(0, 0, 0, 0, 0, 1), low = l.createLinearGradient(0, 65, 0, 90);
+    low.addColorStop(0, '#0a1a0c00'); low.addColorStop(1, '#0a1a0c66');
+    l.fillStyle = low; l.fillRect(0, 0, 160, 90);
+    sun.addColorStop(0, '#fff3b8b0'); sun.addColorStop(.62, '#fff3b800');
+    l.setTransform(144, 0, 0, 72, 19, -7);
+    l.fillStyle = sun; l.fillRect(-1, -1, 3, 3);
+  }
+
+  // Loose tufts of grass that sway in front of the painted field, furthest first
+  let seed = 5;
+  const rand = (a, b) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647);
+  const tufts = Array.from({ length: 170 }, () => ({ angle: rand(0, TURN), away: rand(2.6, 7), size: rand(.75, 1.15), kind: Math.floor(rand(0, 3)) }))
+    .sort((a, b) => b.away - a.away);
+  const atFeet = Array.from({ length: 16 }, (_, i) => ({ x: (i / 15 - .5) * .84 + rand(-.03, .03), away: rand(4.15, 4.5), size: rand(.6, .85), kind: i % 3 }));
+  const specks = Array.from({ length: 26 }, () => ({ angle: rand(0, TURN), y: rand(-.35, .25), size: rand(.003, .008), pace: rand(.4, 1) }));
+
+  let W = 0, H = 0, unit = 1, time = 0, shown = null, born = 0, aside = 0, detail = 1, spent = 0, frames = 0;
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    const scale = detail * Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1.2e6 / (w * h)));
+    W = canvas.width = Math.max(1, Math.round(w * scale));
+    H = canvas.height = Math.max(1, Math.round(h * scale));
+  }
+
+  const lean = (x, away) => Math.sin(time * 1.6 + x * 5 + away) * .1 + Math.sin(time * 3.7 + x * 11) * .035;
+  function drawTuft(kind, x, y, size, bend) {
+    const img = pictures['grass-' + kind];
+    if (!ready(img)) return;
+    g.setTransform(1, 0, -bend, 1, x, y);              // keep the roots still and slide the tips
+    g.drawImage(img, -size / 2, -size * .97, size, size);
+  }
+
+  return {
+    trees: TREES, yaw: 0, sounding: false,
+    showAnimal(name, angle) { shown = { name, angle }; born = time; },
+    hideAnimal() { shown = null; },
+
+    draw(dt, title) {
+      if (!W) resize();
+      const tall = innerHeight > innerWidth, phone = innerWidth <= 620;
+      if (!STILL) time += dt;
+      const half = tall ? .6 : .445, middle = title && phone ? -.36 : -.13;
+      unit = H / 2 / half;                              // pixels per unit of slope
+      const X = s => W / 2 + s * unit, Y = s => H / 2 - (s - middle) * unit;
+      const yaw = ((this.yaw * Math.PI / 180) % TURN + TURN) % TURN;
+      const turnTo = a => ((a - yaw + Math.PI) % TURN + TURN) % TURN - Math.PI;
+
+      // field
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const field = pictures.field;
+      if (ready(field)) {
+        const wide = TURN * unit, top = Y(FIELD.top), high = (FIELD.top - FIELD.bottom) * unit;
+        for (let x = W / 2 - yaw * unit - wide; x < W; x += wide) if (x + wide > 0) g.drawImage(field, x, top, wide + 1, high);
+      } else {
+        g.fillStyle = '#7fb24a';
+        g.fillRect(0, 0, W, H);
+      }
+
+      // the animal you found
+      if (shown && ready(pictures[shown.name])) {
+        const age = STILL ? 1 : Math.min(1, (time - born) / .5), pop = Math.max(.01, 1 + 2.7 * (age - 1) ** 3 + 1.7 * (age - 1) ** 2);
+        const size = 1.6 * 1.6 / ANIMAL_AWAY * unit, x = X(turnTo(shown.angle * Math.PI / 180));
+        const ground = Y((.12 - EYE) / ANIMAL_AWAY), hop = Math.abs(Math.sin(time * 3.4)) * size * .06;
+        g.fillStyle = '#1f4a1a55';
+        g.beginPath(); g.ellipse(x, ground, size * .3 * pop, size * .06 * pop, 0, 0, TURN); g.fill();
+        g.setTransform(pop, 0, 0, pop, x, ground - hop);
+        g.drawImage(pictures[shown.name], -size / 2, -size * .92, size, size);
+      }
+
+      // Mira. When an animal appears she steps aside so you can see it.
+      aside += ((shown ? 1 : 0) - aside) * (STILL ? 1 : Math.min(1, dt * 4));
+      const grow = title ? (phone ? 1.05 : 1.45) : 1;
+      const home = title && !phone ? W * (W > H * 1.3 ? .72 : .8) : X(-aside * Math.min(.2, W / unit * .23));
+      const feet = title && !phone ? H * .97 : Y(MIRA.feet), pose = title ? 'title' : 'back';
+      const body = pictures[`mira-${pose}-body`], scarf = pictures[`mira-${pose}-scarf`];
+      for (const t of tufts) if (t.away >= 4.6) loose(t);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = '#1f4a1a66';
+      g.beginPath(); g.ellipse(home + .02 * unit * grow, feet, .1 * unit * grow, .022 * unit * grow, 0, 0, TURN); g.fill();
+      if (this.sounding) for (const k of STILL ? [.4] : [time * .7 % 1, (time * .7 + .5) % 1]) {
+        g.strokeStyle = `rgba(255,248,205,${(1 - k) * .9})`;
+        g.lineWidth = .006 * unit;
+        g.beginPath(); g.ellipse(home, feet - .1 * unit, (.09 + k * .36) * unit, (.035 + k * .14) * unit, 0, 0, TURN); g.stroke();
+      }
+      const breathe = 1 + .006 * Math.sin(time * 2.2);
+      const part = (img, angle) => {
+        if (!ready(img)) return;
+        const px = .02 * unit, py = -.25 * unit;         // the scarf turns around her neck
+        g.setTransform(grow, 0, 0, grow * breathe, home, feet);
+        if (angle) { g.translate(px, py); g.rotate(angle); g.translate(-px, -py); }
+        g.drawImage(img, MIRA.left * unit, (MIRA.feet - MIRA.top) * unit, (MIRA.right - MIRA.left) * unit, (MIRA.top - MIRA.bottom) * unit);
+      };
+      part(body, 0);
+      part(scarf, Math.sin(time * 2.6) * .09 + .02);
+      for (const t of atFeet) drawTuft(t.kind, home + t.x * .32 * unit * grow, feet + (EYE / t.away + MIRA.feet) * unit * .8, t.size * .7 / t.away * unit * grow, lean(t.x * 3, t.away));
+      for (const t of tufts) if (t.away < 4.6) loose(t);
+
+      function loose(t) {
+        const x = X(turnTo(t.angle)), size = t.size * .7 / t.away * unit;
+        if (x > -size && x < W + size) drawTuft(t.kind, x, Y(-EYE / t.away), size, lean(t.angle, t.away));
+      }
+
+      // specks of sunlight
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      for (const s of specks) {
+        const x = X(turnTo(s.angle + Math.sin(time * .25 * s.pace) * .12)), y = Y(s.y + Math.sin(time * .5 * s.pace + s.angle) * .05), r = s.size * unit;
+        g.fillStyle = '#fff7c84d'; g.beginPath(); g.arc(x, y, r * 1.9, 0, TURN); g.fill();
+        g.fillStyle = '#fffbe3dd'; g.beginPath(); g.arc(x, y, r * .8, 0, TURN); g.fill();
+      }
+
+      g.drawImage(light, 0, 0, W, H);
+
+      // slow computer? draw a smaller picture
+      spent += dt * 1000;
+      if (++frames === 40) {
+        if (spent / frames > 32 && detail > .6) { detail -= .15; resize(); }
+        spent = frames = 0;
+      }
+    },
+    resize
+  };
+}
+</script>
+<script>{
+  const $ = id => document.getElementById(id);
+  const names = Object.keys(ANIMALS), CHASE_SECONDS = 3.6;
+  const world = makeView($('view'), names);
+  addEventListener('resize', () => world.resize());
+
+  let speaker = null;
+  const getSpeaker = () => speaker ??= new Speaker();
+  let screen = 'title', level = LEVELS[0], round = 0, scores = [], misses = [], hidden = null, listens = 0;
+  let guessing = false, yaw = 0, turning = 0, facing = null, answer = null;
+
+  /* ---- best scores, kept in this browser only ---- */
+  const readBest = () => { try { return JSON.parse(localStorage.getItem('sound-field-best')) || {}; } catch { return {}; } };
+  function saveBest(id, score) {
+    const all = readBest();
+    if (score <= (all[id] ?? -1)) return false;
+    all[id] = score;
+    try { localStorage.setItem('sound-field-best', JSON.stringify(all)); } catch {}
+    return true;
+  }
+
+  /* ---- words on screen ---- */
+  const icon = name => `<svg viewBox="-64 -62 128 124">${ANIMALS[name].art}</svg>`;
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const say = text => { $('line').textContent = text; };
+  let noticeTimer;
+  function notice(text) {
+    $('notice').textContent = text;
+    $('notice').classList.add('on');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => $('notice').classList.remove('on'), 3500);
+  }
+  function setScreen(name) {
+    screen = name;
+    document.body.className = 'on-' + name;
+    $('result').hidden = name !== 'result';
+  }
+
+  /* ---- round map ---- */
+  const spot = (angle, r) => [Math.sin(angle * Math.PI / 180) * r, -Math.cos(angle * Math.PI / 180) * r];
+  $('map').innerHTML = `<defs><clipPath id="disc"><circle r="50"/></clipPath></defs>
+    <circle r="57" fill="#17241a"/><circle r="54" fill="#ffd23f"/><circle r="50" fill="#8fc15a"/>
+    <g clip-path="url(#disc)"><path d="M-60 24Q-20 6 4 28T60 20V60H-60Z" fill="#7bb04a"/>
+    ${world.trees.map(([x, z]) => `<circle cx="${(x * .95).toFixed(1)}" cy="${(z * .95).toFixed(1)}" r="4.500" fill="#4f8a35"/>`).join('')}<g id="mapAnswer"></g></g>
+    <circle r="50" fill="none" stroke="#17241a" stroke-width="2"/>
+    ${[0, 90, 180, 270].map(a => `<path transform="rotate(${a})" d="M-4-57L0-49 4-57Z" fill="#17241a"/>`).join('')}
+    <g id="mapYou"><path d="M0 0L-19-46A50 50 0 0 1 19-46Z" fill="#fff" opacity=".38"/><path d="M0-9L7 7 0 3-7 7Z" fill="#e4633f" stroke="#17241a" stroke-width="2" stroke-linejoin="round"/></g>`;
+
+  function mapAnswer(guess) {
+    if (guess == null) { $('mapAnswer').innerHTML = ''; return; }
+    const [x, y] = spot(hidden.end, 36), [gx, gy] = spot(guess, 48);
+    let trail = '';
+    if (level.moves) trail = `<path fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3" d="M${Array.from({ length: 31 }, (_, i) => spot(hidden.start + (hidden.end - hidden.start) * i / 30, 36).map(v => v.toFixed(1)).join(' ')).join('L')}"/>`;
+    $('mapAnswer').innerHTML = `${trail}<path d="M0 0L${gx} ${gy}" stroke="#e4633f" stroke-width="3" stroke-dasharray="4 3"/>
+      <circle cx="${x}" cy="${y}" r="12" fill="#fff"/><g transform="translate(${x} ${y}) scale(.17)">${ANIMALS[hidden.animal].art}</g>`;
+  }
+
+  /* ---- playing ---- */
+  function showListens() {
+    $('listenText').textContent = guessing ? `Listen again (${listens})` : 'Hear it again';
+    $('listen').disabled = guessing && listens < 1;
+  }
+  function listen() {
+    if (!hidden) return;
+    if (guessing) { if (listens < 1) return; listens--; }
+    showListens();
+    const { start, end, animal } = hidden, length = VOICES[animal].length;
+    world.sounding = true;
+    getSpeaker().play(animal, {
+      direction: t => start + (end - start) * Math.min(1, t / CHASE_SECONDS) - yaw,
+      times: level.moves ? Math.ceil((CHASE_SECONDS + 1.6) / length) : Math.ceil(4.5 / length),
+      echo: level.echo,
+      done: () => { world.sounding = false; }
+    });
+  }
+
+  function startRound() {
+    let animal;
+    do animal = pick(names); while (hidden && animal === hidden.animal);
+    hidden = { ...newRound(level), animal };
+    guessing = true; listens = LISTENS; yaw = 0; facing = null; turning = 0;
+    document.body.classList.remove('answered');
+    world.hideAnimal();
+    mapAnswer(null);
+    $('quest').textContent = `Find the hidden animal! ${round + 1}/${ROUNDS}`;
+    $('pointText').textContent = "It's this way!";
+    say(level.moves ? 'It\'s moving! Turn to where it stops, then point.'
+      : round === 0 ? 'Shh… hear that? Turn until it sounds straight ahead, then point.'
+      : pick(['There! Another one. Where is it?', 'I hear something new…', 'Listen… it\'s close.', 'Okay, which way this time?']));
+    listen();
+  }
+
+  function startLevel(l) {
+    level = l; round = 0; scores = []; misses = [];
+    $('log').replaceChildren();
+    setScreen('play');
+    $('view').focus({ preventScroll: true });
+    startRound();
+  }
+
+  function guess() {
+    guessing = false; turning = 0;
+    getSpeaker().stop();
+    world.sounding = false;
+    document.body.classList.add('answered');
+    const at = wrap(yaw), miss = gap(at, hidden.end), points = scoreFor(miss), who = ANIMALS[hidden.animal].name;
+    scores.push(points); misses.push(miss);
+    world.showAnimal(hidden.animal, hidden.end);
+    mapAnswer(at);
+    facing = hidden.end;
+    const row = document.createElement('div');
+    row.innerHTML = `${icon(hidden.animal)}<b></b><span></span>`;
+    row.children[1].textContent = who[4].toUpperCase() + who.slice(5);
+    row.children[2].textContent = '+' + points;
+    $('log').append(row);
+    say(points === 100 ? `Perfect! ${who[0].toUpperCase() + who.slice(1)} was right there!`
+      : mixedUpFrontAndBack(at, hidden.end) ? `Oh! It was ${who}, ${gap(hidden.end, 0) > 90 ? 'behind' : 'in front of'} us. Turn a little while it calls and you can tell.`
+      : points >= 60 ? `So close! We found ${who}, only ${Math.round(miss)}° off.`
+      : points > 0 ? `There's ${who}! We were ${Math.round(miss)}° off.`
+      : `Whoa, ${who} was way over here, ${Math.round(miss)}° away!`);
+    $('quest').textContent = `You found ${who}!`;
+    $('pointText').textContent = round === ROUNDS - 1 ? 'See my score' : 'Keep going';
+    showListens();
+  }
+
+  function finish() {
+    getSpeaker().stop();
+    world.sounding = false;
+    const sum = list => list.reduce((a, b) => a + b, 0), total = sum(scores);
+    $('resultLevel').textContent = level.name + ' complete!';
+    $('total').textContent = total;
+    $('resultText').textContent = `${total >= 425 ? 'You have ears like an owl.' : total >= 250 ? 'Good hunting.' : 'Tricky! Try turning slowly while the sound plays.'} Average miss: ${Math.round(sum(misses) / ROUNDS)}°.`;
+    $('onward').hidden = level === LEVELS.at(-1);
+    setScreen('result');
+    $('again').focus({ preventScroll: true });
+    if (saveBest(level.id, total)) notice(`Your best score for ${level.name} has been updated!`);
+  }
+
+  function act() {
+    if (screen !== 'play') return;
+    if (guessing) return guess();
+    round++;
+    round < ROUNDS ? startRound() : finish();
+  }
+
+  function toTitle() {
+    speaker?.stop();
+    hidden = null; guessing = false; turning = 0; facing = null;
+    world.sounding = false;
+    world.hideAnimal();
+    $('log').replaceChildren();
+    const best = readBest();
+    $('levels').replaceChildren(...LEVELS.map(l => {
+      const b = document.createElement('button');
+      b.innerHTML = `${l.name}<small>${l.about}</small><i></i>`;
+      b.lastElementChild.textContent = best[l.id] == null ? '' : 'Best ' + best[l.id];
+      b.onclick = () => startLevel(l);
+      return b;
+    }));
+    setScreen('title');
+  }
+
+  /* ---- turning: drag, arrow keys or the two buttons ---- */
+  let dragX = null;
+  const view = $('view');
+  view.addEventListener('pointerdown', e => { dragX = e.clientX; facing = null; try { view.setPointerCapture(e.pointerId); } catch {} });
+  view.addEventListener('pointermove', e => {
+    if (dragX == null || screen !== 'play') return;
+    yaw -= (e.clientX - dragX) * 150 / Math.max(480, innerWidth);
+    dragX = e.clientX;
+  });
+  for (const t of ['pointerup', 'pointercancel']) view.addEventListener(t, () => { dragX = null; });
+
+  const way = { ArrowLeft: -1, a: -1, q: -1, ArrowRight: 1, d: 1, e: 1 };
+  const keyOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  addEventListener('keydown', e => {
+    if (screen !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = keyOf(e);
+    if (way[k]) { turning = way[k]; facing = null; e.preventDefault(); }
+    else if (e.repeat) return;
+    else if (k === ' ' || (k === 'Enter' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); act(); }
+    else if (k === 'r') listen();
+    else if (k === 'Escape') toTitle();
+  });
+  // Space acts on keydown, so stop a focused button from also being clicked when it lifts
+  addEventListener('keyup', e => { if (e.key === ' ' && screen === 'play') e.preventDefault(); if (way[keyOf(e)] === turning) turning = 0; });
+  addEventListener('blur', () => { turning = 0; });
+  for (const [id, w] of [['left', -1], ['right', 1]]) {
+    $(id).addEventListener('pointerdown', () => { turning = w; facing = null; });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) $(id).addEventListener(t, () => { if (turning === w) turning = 0; });
+    $(id).addEventListener('contextmenu', e => e.preventDefault());
+    $(id).addEventListener('click', e => { if (e.detail === 0) yaw += w * 10; });
+  }
+
+  $('testLeft').onclick = () => getSpeaker().play('duck', { direction: () => 270, times: 1 });
+  $('testRight').onclick = () => getSpeaker().play('duck', { direction: () => 90, times: 1 });
+  $('listen').onclick = listen;
+  $('point').onclick = act;
+  $('quit').onclick = $('toTitle').onclick = toTitle;
+  $('again').onclick = () => startLevel(level);
+  $('onward').onclick = () => startLevel(LEVELS[LEVELS.indexOf(level) + 1]);
+
+  let last = performance.now();
+  function tick(now) {
+    if (now - last < 14) return requestAnimationFrame(tick);   // 60 pictures a second is plenty, even on fast screens
+    const dt = Math.min(.1, Math.max(0, now - last) / 1000);
+    last = now;
+    yaw += turning * dt * 80;
+    if (facing != null) {                                    // look round at the animal
+      let d = wrap(facing - yaw);
+      if (d > 180) d -= 360;
+      yaw += STILL ? d : d * Math.min(1, dt * 5);
+      if (Math.abs(d) < .2) facing = null;
+    }
+    if (screen === 'title' && !STILL) yaw += dt * 1.5;
+    $('mapYou').setAttribute('transform', `rotate(${yaw.toFixed(1)})`);
+    world.yaw = yaw;
+    world.draw(dt, screen === 'title');
+    requestAnimationFrame(tick);
+  }
+  toTitle();
+  requestAnimationFrame(tick);
+
+  // On claude.ai a new version reloads the page. This keeps a game in progress.
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ playing: screen === 'play', level: level.id, scores, misses }));
+  hot?.ready?.(d => {
+    const saved = d?.playing && LEVELS.find(l => l.id === d.level);
+    if (!saved || d.scores.length >= ROUNDS) return;
+    level = saved; scores = d.scores; misses = d.misses; round = scores.length;
+    setScreen('play');
+    startRound();
+  });
+}
+</script>
+</body>
+</html>
